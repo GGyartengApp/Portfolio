@@ -94,13 +94,42 @@ function ProjectScreen({ project }: { project: Project }) {
 
 export function WorkSection({ selectedId, onSelect }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const trackRef = useRef<HTMLDivElement>(null)
+  const [scrollRatio, setScrollRatio] = useState(0)
+  const [scrollable, setScrollable] = useState(false)
+  const [trackTravel, setTrackTravel] = useState(0)
   const active = projects.find((p) => p.id === selectedId) ?? null
+
+  const syncScroll = () => {
+    const el = scrollRef.current
+    const track = trackRef.current
+    if (!el) return
+    const max = el.scrollHeight - el.clientHeight
+    setScrollable(max > 4)
+    setScrollRatio(max > 0 ? Math.min(1, Math.max(0, el.scrollTop / max)) : 0)
+    if (track) setTrackTravel(Math.max(0, track.clientHeight - 24))
+  }
 
   useEffect(() => {
     const d = dialogRef.current
     if (!d) return
-    if (active && !d.open) d.showModal()
-    else if (!active && d.open) d.close()
+    if (active && !d.open) {
+      d.showModal()
+      if (scrollRef.current) scrollRef.current.scrollTop = 0
+      requestAnimationFrame(syncScroll)
+    } else if (!active && d.open) {
+      d.close()
+    }
+  }, [active])
+
+  useEffect(() => {
+    if (!active) return
+    const el = scrollRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(syncScroll)
+    ro.observe(el)
+    return () => ro.disconnect()
   }, [active])
 
   return (
@@ -189,10 +218,15 @@ export function WorkSection({ selectedId, onSelect }: Props) {
         onClick={(e) => {
           if (e.target === dialogRef.current) onSelect(null)
         }}
-        className="sheet fixed inset-0 z-50 m-auto max-h-[90dvh] w-[min(56rem,calc(100vw-2rem))] overflow-y-auto rounded-3xl border border-white/15 bg-ink p-6 text-ceramic shadow-2xl sm:p-10"
+        className="sheet fixed inset-0 z-50 m-auto max-h-[90dvh] w-[min(56rem,calc(100vw-2rem))] overflow-hidden rounded-3xl border border-white/15 bg-ink text-ceramic shadow-2xl"
       >
         {active && (
-          <div>
+          <div className="relative">
+            <div
+              ref={scrollRef}
+              onScroll={syncScroll}
+              className="no-scrollbar max-h-[90dvh] overflow-y-auto p-6 pr-10 sm:p-10 sm:pr-14"
+            >
             <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-6">
               <div>
                 <span className="label text-ember">
@@ -268,6 +302,35 @@ export function WorkSection({ selectedId, onSelect }: Props) {
                 )}
               </div>
             </div>
+            </div>
+
+            {/* Custom smooth scroll indicator with G logo knob (no white track background) */}
+            {scrollable && (
+              <div
+                ref={trackRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute top-6 right-3 bottom-6 w-[3px] rounded-full bg-white/10 sm:right-4"
+              >
+                <div
+                  className="w-full origin-top rounded-full bg-gradient-to-b from-ember to-ember/40"
+                  style={{
+                    height: `${Math.max(12, Math.round(scrollRatio * 100))}%`,
+                    transition: 'height 80ms linear',
+                  }}
+                />
+                <div
+                  className="absolute top-0 left-1/2 -ml-3 flex size-6 items-center justify-center rounded-full border border-ember/80 bg-ink shadow-[0_0_12px_rgba(255,122,31,0.35)] will-change-transform"
+                  style={{
+                    transform: `translate3d(0, ${scrollRatio * trackTravel}px, 0)`,
+                    transition: 'transform 80ms linear',
+                  }}
+                >
+                  <svg viewBox="0 0 32 32" className="size-3.5">
+                    <path d="M22.9 10.6A8.8 8.8 0 1 0 24.8 16H16.4" fill="none" stroke="#ff7a1f" strokeWidth="3.8" />
+                  </svg>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </dialog>

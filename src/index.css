@@ -418,6 +418,14 @@ dialog::backdrop {
   }
 }
 
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* ---------- Small controls ---------- */
 .range {
   appearance: none;
@@ -438,21 +446,29 @@ dialog::backdrop {
 }
 .range::-webkit-slider-thumb {
   appearance: none;
-  width: 26px;
-  height: 26px;
-  margin-top: -11px;
-  border-radius: 8px;
-  background: var(--color-ceramic);
-  border: 5px solid var(--color-graphite-2);
-  box-shadow: 0 0 0 1.5px var(--color-ceramic);
+  width: 24px;
+  height: 24px;
+  margin-top: -10px;
+  border-radius: 999px;
+  background-color: var(--color-ink);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M22.9 10.6A8.8 8.8 0 1 0 24.8 16H16.4' fill='none' stroke='%23ff7a1f' stroke-width='3.8'/%3E%3C/svg%3E");
+  background-size: 16px 16px;
+  background-position: center;
+  background-repeat: no-repeat;
+  border: 1.5px solid var(--color-ember);
+  box-shadow: 0 0 12px rgb(255 122 31 / 0.35);
 }
 .range::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
-  border-radius: 8px;
-  background: var(--color-ceramic);
-  border: 5px solid var(--color-graphite-2);
-  box-shadow: 0 0 0 1.5px var(--color-ceramic);
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background-color: var(--color-ink);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M22.9 10.6A8.8 8.8 0 1 0 24.8 16H16.4' fill='none' stroke='%23ff7a1f' stroke-width='3.8'/%3E%3C/svg%3E");
+  background-size: 14px 14px;
+  background-position: center;
+  background-repeat: no-repeat;
+  border: 1.5px solid var(--color-ember);
+  box-shadow: 0 0 12px rgb(255 122 31 / 0.35);
 }
 
 .word {
