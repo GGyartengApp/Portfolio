@@ -309,7 +309,7 @@ export function WorkSection({ selectedId, onSelect }: Props) {
               <div
                 ref={trackRef}
                 aria-hidden="true"
-                className="pointer-events-none absolute top-6 right-3 bottom-6 w-[3px] rounded-full bg-white/10 sm:right-4"
+                className="pointer-events-none absolute top-24 right-3 bottom-6 w-[3px] rounded-full bg-white/10 sm:top-28 sm:right-4"
               >
                 <div
                   className="w-full origin-top rounded-full bg-gradient-to-b from-ember to-ember/40"
