@@ -163,7 +163,7 @@ export const projects: Project[] = [
     name: 'Odyssey',
     kind: 'Online school',
     year: '2026',
-    status: 'In development',
+    status: 'Live',
     line: 'Free courses, an e-library and a tutor that answers at any hour.',
     about: [
       'Odyssey began as a set of static pages. I rebuilt it as one React app with a public site in front and a student platform behind it.',
@@ -181,6 +181,7 @@ export const projects: Project[] = [
       'Odyssey home page with the headline “Great learning journeys start with curiosity”',
       'Odyssey course catalogue with subject filters',
     ],
+    live: 'https://learnwithodysseygh.vercel.app',
   },
   {
     id: 'aura',
