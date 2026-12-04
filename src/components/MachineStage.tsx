@@ -123,28 +123,53 @@ export function MachineStage({ xray, onToggleXray, onSelectProject }: Props) {
         {/* 3D Machine canvas sits above the title (z-10) */}
         <canvas ref={canvasRef} className="z-10" aria-label="Interactive 3D stack of five engineering layers" />
 
-        {/* Interactive Hero bottom row sits above the canvas (z-20) */}
+        {/* Interactive Hero content sits above the canvas (z-20) */}
         <div
-          className={`pointer-events-none relative z-20 flex h-full flex-col justify-end pt-20 pb-24 transition-opacity duration-500 sm:pb-28 ${
+          className={`pointer-events-none relative z-20 flex h-full flex-col justify-end pt-[clamp(10.5rem,22vh,15rem)] pb-24 transition-opacity duration-500 sm:pb-28 ${
             inHero ? 'opacity-100' : 'opacity-0'
           }`}
         >
           <div className="shell flex w-full flex-wrap items-end justify-between gap-6">
-            <div className="rise pointer-events-auto max-w-md" style={{ '--d': '0.45s' } as React.CSSProperties}>
-              <p className="text-lg leading-relaxed text-ceramic/90">{profile.pitch}</p>
-              <div className="mt-5 flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  onClick={() => scrollToProgress(progressFor(0))}
-                  className="btn btn-ember text-sm"
-                >
-                  Inspect the machine
-                  <ArrowDown />
-                </button>
-                <a href="#work" className="btn btn-line text-sm text-ceramic">
-                  Selected work
-                  <ArrowRight />
-                </a>
+            <div className="rise pointer-events-auto grid max-w-md gap-5" style={{ '--d': '0.35s' } as React.CSSProperties}>
+              {/* Compact stack & motto block filling the space under GYARTENG */}
+              <div className="hidden gap-3 rounded-2xl border border-white/10 bg-ink/55 p-4 backdrop-blur-md sm:grid">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="label text-xs text-ember">Full-stack architecture</span>
+                  <span className="text-xs text-ash">{projects.length} shipped systems</span>
+                </div>
+                <p className="text-sm font-medium text-ceramic/90">
+                  {profile.motto.join(' ')}
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {layers.map((layer, i) => (
+                    <button
+                      key={layer.id}
+                      type="button"
+                      onClick={() => scrollToProgress(progressFor(i))}
+                      className="rounded-full border border-white/12 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-ash transition-colors hover:border-ember/70 hover:bg-ember/15 hover:text-ceramic"
+                    >
+                      0{i + 1} {layer.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <p className="text-lg leading-relaxed text-ceramic/90">{profile.pitch}</p>
+                <div className="mt-5 flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={() => scrollToProgress(progressFor(0))}
+                    className="btn btn-ember text-sm"
+                  >
+                    Inspect the machine
+                    <ArrowDown />
+                  </button>
+                  <a href="#work" className="btn btn-line text-sm text-ceramic">
+                    Selected work
+                    <ArrowRight />
+                  </a>
+                </div>
               </div>
             </div>
 
