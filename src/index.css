@@ -1,0 +1,463 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Charlie Dont Surf';
+  src: url('/fonts/charlie-dont-surf.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-display: 'Syne', 'Archivo Variable', system-ui, sans-serif;
+  --font-sans: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+
+  --color-ink: #07090e;
+  --color-graphite: #0b0f17;
+  --color-graphite-2: #121824;
+  --color-fog: #64748b;
+  --color-ash: #94a3b8; /* quiet text on dark slate */
+  --color-bone: #e2e8f0;
+  --color-ceramic: #f1f5f9;
+  --color-stone: #475569; /* quiet text on bone */
+  --color-ember: #ff7a1f;
+
+  --ease-mech: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@property --blind {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+:root {
+  --gutter: clamp(1.25rem, 3.4vw, 3.5rem);
+  --notch: 28px;
+}
+
+html {
+  background: var(--color-graphite);
+  color: var(--color-ceramic);
+  font-family: var(--font-sans);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+::selection {
+  background: var(--color-ember);
+  color: var(--color-ink);
+}
+:focus-visible {
+  outline: 2px solid var(--focus, var(--color-ember));
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+button,
+a {
+  touch-action: manipulation;
+}
+button {
+  cursor: pointer;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer components {
+  .shell {
+    padding-inline: var(--gutter);
+    margin-inline: auto;
+    max-width: 96rem;
+  }
+  .display {
+    font-family: var(--font-display);
+    letter-spacing: -0.045em;
+    line-height: 1.02;
+    font-weight: 800;
+  }
+  /* Small wide labels, set in Archivo's expanded width */
+  .label {
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    font-stretch: 116%;
+    font-weight: 500;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 3rem;
+    padding: 0.65rem 1.35rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-stretch: 108%;
+    white-space: nowrap;
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      border-color 0.2s,
+      transform 0.2s var(--ease-mech);
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn svg {
+    transition: transform 0.3s var(--ease-mech);
+  }
+  .btn:hover svg.nudge {
+    transform: translate(2px, -2px);
+  }
+  .btn-ember {
+    background: var(--color-ember);
+    color: var(--color-ink);
+  }
+  .btn-ember:hover {
+    background: #ff9447;
+  }
+  .btn-ink {
+    background: var(--color-ink);
+    color: var(--color-ceramic);
+  }
+  .btn-ink:hover {
+    background: #000;
+  }
+  .btn-line {
+    border: 1px solid color-mix(in oklab, currentColor 38%, transparent);
+  }
+  .btn-line:hover {
+    border-color: currentColor;
+    background: color-mix(in oklab, currentColor 8%, transparent);
+  }
+
+  /* A label that cuts into the corner of a rounded panel. --cut is the colour behind the panel. */
+  .cut {
+    position: absolute;
+    z-index: 3;
+    background: var(--cut);
+  }
+  .cut::before,
+  .cut::after {
+    content: '';
+    position: absolute;
+    width: var(--notch);
+    height: var(--notch);
+    pointer-events: none;
+  }
+  .cut-br {
+    right: -1px;
+    bottom: -1px;
+    border-top-left-radius: var(--notch);
+    padding: 0.85rem 0 0 0.85rem;
+  }
+  .cut-br::before {
+    right: 0;
+    bottom: 100%;
+    background: radial-gradient(circle at 0 0, transparent calc(var(--notch) - 0.5px), var(--cut) var(--notch));
+  }
+  .cut-br::after {
+    right: 100%;
+    bottom: 0;
+    background: radial-gradient(circle at 0 0, transparent calc(var(--notch) - 0.5px), var(--cut) var(--notch));
+  }
+  .cut-tl {
+    left: -1px;
+    top: -1px;
+    border-bottom-right-radius: var(--notch);
+    padding: 0 1.1rem 0.8rem 0;
+  }
+  .cut-tl::before {
+    left: 100%;
+    top: 0;
+    background: radial-gradient(circle at 100% 100%, transparent calc(var(--notch) - 0.5px), var(--cut) var(--notch));
+  }
+  .cut-tl::after {
+    left: 0;
+    top: 100%;
+    background: radial-gradient(circle at 100% 100%, transparent calc(var(--notch) - 0.5px), var(--cut) var(--notch));
+  }
+
+  /* Slats: things arrive as horizontal slices that close up. */
+  .slats {
+    --slat: 0.16em;
+    mask-image: repeating-linear-gradient(
+      to bottom,
+      #000 0 calc(var(--blind) * var(--slat) + 0.5px),
+      transparent calc(var(--blind) * var(--slat) + 0.5px) calc(var(--slat) + 0.02px)
+    );
+  }
+  .slats-done {
+    mask-image: none;
+  }
+}
+
+/* ---------- Machine: hero and stack share one sticky stage ---------- */
+.machine {
+  height: 620vh;
+  background: var(--color-graphite);
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 75% at 74% 28%, rgba(56, 189, 248, 0.14) 0%, transparent 62%),
+    radial-gradient(48% 58% at 72% 62%, rgba(255, 122, 31, 0.12) 0%, transparent 68%),
+    radial-gradient(55% 65% at 15% 90%, rgba(15, 23, 42, 0.9) 0%, transparent 70%),
+    linear-gradient(172deg, #101726 0%, #090d16 55%, #05070c 100%);
+}
+/* subtle futuristic grid + soft diagonal light */
+.stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 75% at 65% 45%, black 30%, transparent 80%);
+  pointer-events: none;
+}
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+.hero-name {
+  font-family: 'Charlie Dont Surf', var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3.25rem, 9.5vw, 8.25rem);
+  line-height: 0.94;
+  letter-spacing: 0.015em;
+}
+@media (min-width: 96rem) {
+  .hero-name {
+    font-size: calc((100vw - var(--gutter) * 2) / 7.02);
+  }
+}
+.hero-name span span {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-name span span {
+    animation: slice 0.9s var(--ease-mech) backwards;
+    animation-delay: calc(0.12s + var(--i) * 0.055s);
+  }
+  .rise {
+    animation: rise 0.8s var(--ease-mech) backwards;
+    animation-delay: var(--d, 0.6s);
+  }
+}
+@keyframes slice {
+  from {
+    --blind: 0;
+    transform: translateX(0.22em) skewX(-9deg);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+.layer-card {
+  transition:
+    opacity 0.35s,
+    transform 0.6s var(--ease-mech),
+    visibility 0.35s;
+  opacity: 0;
+  transform: translateY(28px);
+  pointer-events: none;
+}
+.layer-card[data-on='true'] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition-delay: 0.12s;
+}
+.layer-card[data-past='true'] {
+  transform: translateY(-28px);
+}
+
+/* ---------- Work ---------- */
+.screen {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--notch);
+  aspect-ratio: 16 / 10;
+  background: var(--color-ink);
+  isolation: isolate;
+}
+.screen-layer {
+  position: absolute;
+  inset: 0;
+}
+.screen-layer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .screen-in {
+    --slat: 9%;
+    animation: shutter 0.75s var(--ease-mech);
+  }
+}
+@keyframes shutter {
+  from {
+    --blind: 0;
+    transform: translateX(3.5%);
+  }
+}
+.lens {
+  --s: clamp(150px, 17vw, 250px);
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+.lens-view {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(
+    calc(var(--ly) - var(--s) / 2) calc(100% - var(--lx) - var(--s) / 2) calc(100% - var(--ly) - var(--s) / 2)
+      calc(var(--lx) - var(--s) / 2) round 14px
+  );
+}
+.lens-frame {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--s);
+  height: var(--s);
+  transform: translate(calc(var(--lx) - 50%), calc(var(--ly) - 50%));
+  border-radius: 14px;
+  border: 1.5px solid var(--color-ember);
+}
+.screen[data-lens='true'] .lens {
+  opacity: 1;
+}
+@media (hover: none) {
+  .lens {
+    display: none;
+  }
+}
+
+/* ---------- Dialogs ---------- */
+dialog {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  max-width: none;
+  max-height: none;
+  background: transparent;
+  color: inherit;
+}
+dialog::backdrop {
+  background: rgb(15 17 18 / 0.62);
+  backdrop-filter: blur(6px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[open] {
+    animation: sheet 0.55s var(--ease-mech);
+  }
+  .palette[open] {
+    animation: pop 0.22s var(--ease-mech);
+  }
+  dialog[open]::backdrop {
+    animation: fade 0.3s;
+  }
+}
+@keyframes sheet {
+  from {
+    transform: translateY(60px);
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  from {
+    transform: translateY(-10px) scale(0.98);
+    opacity: 0;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Small controls ---------- */
+.range {
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  background: transparent;
+  cursor: grab;
+}
+.range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9px;
+  background: linear-gradient(to right, var(--color-ember) var(--fill), rgb(255 255 255 / 0.2) var(--fill));
+}
+.range::-moz-range-track {
+  height: 4px;
+  border-radius: 9px;
+  background: linear-gradient(to right, var(--color-ember) var(--fill), rgb(255 255 255 / 0.2) var(--fill));
+}
+.range::-webkit-slider-thumb {
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  margin-top: -11px;
+  border-radius: 8px;
+  background: var(--color-ceramic);
+  border: 5px solid var(--color-graphite-2);
+  box-shadow: 0 0 0 1.5px var(--color-ceramic);
+}
+.range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--color-ceramic);
+  border: 5px solid var(--color-graphite-2);
+  box-shadow: 0 0 0 1.5px var(--color-ceramic);
+}
+
+.word {
+  opacity: var(--lit, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
